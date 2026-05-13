@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập - Smart Cinema</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body{
+            background: #f8f9fa;
+        }
+
+        .login-card{
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .form-control{
+            border-radius: 10px;
+        }
+
+        .btn{
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-5">
+
+            <div class="card login-card">
+
+                <div class="card-body p-4">
+
+                    <h2 class="text-center mb-4">
+                        🎥 Đăng nhập
+                    </h2>
+
+                    <!-- Sai tài khoản hoặc mật khẩu -->
+                    <div th:if="${param.error}"
+                         class="alert alert-danger">
+                        Sai username hoặc mật khẩu!
+                    </div>
+
+                    <!-- Đăng xuất -->
+                    <div th:if="${param.logout}"
+                         class="alert alert-success">
+                        Đăng xuất thành công!
+                    </div>
+
+                    <!-- Validate rỗng -->
+                    <div id="emptyAlert"
+                         class="alert alert-warning d-none">
+                        Vui lòng nhập đầy đủ username và mật khẩu!
+                    </div>
+
+                    <!-- Form login -->
+                    <form th:action="@{/login}"
+                          method="post"
+                          onsubmit="return validateLogin()"
+                          autocomplete="off">
+
+                        <!-- Username -->
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+                                Username
+                            </label>
+
+                            <input type="text"
+                                   id="username"
+                                   name="username"
+                                   class="form-control"
+                                   placeholder="Nhập username"
+                                   autocomplete="off">
+
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+                                Mật khẩu
+                            </label>
+
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   class="form-control"
+                                   placeholder="Nhập mật khẩu"
+                                   autocomplete="new-password">
+
+                        </div>
+
+                        <!-- Button -->
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Đăng nhập
+                        </button>
+
+                    </form>
+
+                    <!-- Register -->
+                    <p class="text-center mt-3 mb-0">
+                        Chưa có tài khoản?
+                        <a href="/register">
+                            Đăng ký
+                        </a>
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Xóa dữ liệu tự autofill khi load lại
+    window.onload = function () {
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+    }
+
+    // Validate đăng nhập
+    function validateLogin() {
+
+        let username = document.getElementById("username").value.trim();
+        let password = document.getElementById("password").value.trim();
+
+        let emptyAlert = document.getElementById("emptyAlert");
+
+        // Ẩn alert cũ
+        emptyAlert.classList.add("d-none");
+
+        // Nếu bỏ trống
+        if(username === "" || password === ""){
+
+            emptyAlert.classList.remove("d-none");
+
+            return false;
+        }
+
+        return true;
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử thanh toán - Smart Cinema</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            background: radial-gradient(circle at top, #16213e, #0b1220);
+            color: #fff;
+        }
+        .navbar {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+        .history-container {
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: rgba(18, 24, 38, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead {
+            background: rgba(59, 130, 246, 0.18);
+        }
+        .table td, .table th {
+            border-color: rgba(255, 255, 255, 0.08);
+            vertical-align: middle;
+        }
+        .table-hover tbody tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+        .badge-pending {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+        .badge-failed {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+        .muted {
+            color: #9ca3af;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/home">🎬 Smart Cinema</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/home">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/booking">Vé của tôi</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/payment/history">Lịch sử thanh toán</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container history-container">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title mb-4"><i class="bi bi-receipt"></i> Lịch sử thanh toán</h5>
+
+            <div th:if="${#lists.isEmpty(payments)}" class="empty-state">
+                <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.5;"></i>
+                <p class="mt-3 muted">Chưa có lịch sử thanh toán</p>
+                <a href="/home" class="btn btn-outline-light mt-3">Đặt vé ngay</a>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(payments)}" class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>Mã giao dịch</th>
+                        <th>Phim / Phòng</th>
+                        <th>Số vé</th>
+                        <th>Thời gian</th>
+                        <th>Số tiền</th>
+                        <th>Phương thức</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${payments}">
+                        <td>
+                            <strong th:text="${payment.transactionCode}">TXN-XXX</strong><br>
+                            <small class="muted" th:text="${payment.bookingCode}">BK-XXX</small>
+                        </td>
+                        <td>
+                            <span th:text="${payment.movieTitle}">Movie</span><br>
+                            <small class="muted" th:text="${payment.roomName}">Room</small>
+                        </td>
+                        <td th:text="${payment.totalSeats + ' vé'}">0 vé</td>
+                        <td>
+                            <small th:text="${#temporals.format(payment.paymentTime, 'dd/MM/yyyy')}">--/--/----</small><br>
+                            <small class="muted" th:text="${#temporals.format(payment.paymentTime, 'HH:mm:ss')}">--:--:--</small>
+                        </td>
+                        <td>
+                            <strong th:text="${#numbers.formatDecimal(payment.amount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</strong>
+                        </td>
+                        <td th:text="${payment.method}">Phương thức</td>
+                        <td>
+                            <span class="badge badge-success" th:if="${payment.status == 'Thành công'}">Thành công</span>
+                            <span class="badge badge-pending" th:if="${payment.status == 'Chờ thanh toán'}">Chờ thanh toán</span>
+                            <span class="badge badge-failed" th:if="${payment.status == 'Thất bại'}">Thất bại</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/payment/receipt/{id}(id=${payment.bookingId})}" class="btn btn-sm btn-outline-light">
+                                <i class="bi bi-download"></i> Hóa đơn
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

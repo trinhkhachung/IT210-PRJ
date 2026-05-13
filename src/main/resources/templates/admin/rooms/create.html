@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Phòng Chiếu - Smart Cinema</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        main {
+            padding: 30px 15px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .form-header h2 {
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-body {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 6px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit.primary {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-submit.secondary {
+            background: #e9ecef;
+            color: #333;
+            text-decoration: none;
+            border: 2px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/home">
+            <i class="bi bi-film"></i> Smart Cinema Admin
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/admin/movies"><i class="bi bi-film"></i> Quản Lý Phim</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/showtimes"><i class="bi bi-calendar2-event"></i> Quản Lý Suất</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/admin/rooms"><i class="bi bi-door-open"></i> Quản Lý Phòng</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Đăng Xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <div class="form-container">
+        <div class="form-header">
+            <h2><i class="bi bi-plus-circle"></i> Thêm Phòng Chiếu Mới</h2>
+            <p>Tạo phòng chiếu mới</p>
+        </div>
+
+        <div class="form-body">
+            <form th:action="@{/admin/rooms/create}" method="POST" th:object="${room}" novalidate>
+                <div class="form-group">
+                    <label for="name">
+                        <i class="bi bi-door-open"></i> Tên Phòng <span style="color: red;">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="name" th:field="*{name}" placeholder="Ví dụ: Phòng 1, Phòng VIP..." required>
+                    <div class="help-text">Nhập tên phòng chiếu</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="capacity">
+                        <i class="bi bi-people"></i> Sức Chứa <span style="color: red;">*</span>
+                    </label>
+                    <input type="number" class="form-control" id="capacity" th:field="*{capacity}" placeholder="Số lượng ghế" min="1" required>
+                    <div class="help-text">Hệ thống sẽ tự tạo ghế dựa trên sức chứa (mặc định: 5 hàng × 10 ghế = 50 ghế)</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit primary">
+                        <i class="bi bi-check-circle"></i> Thêm Phòng
+                    </button>
+                    <a href="/admin/rooms" class="btn-submit secondary">
+                        <i class="bi bi-arrow-left"></i> Quay Lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

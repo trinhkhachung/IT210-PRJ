@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Phim</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+        body{
+            background: radial-gradient(circle at top, #1a1f2e, #0b1220);
+            color:white;
+        }
+
+        /* NAV */
+        .navbar{
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        /* CONTAINER */
+        .container{
+            margin-top:30px;
+        }
+
+        /* HEADER */
+        .page-title{
+            font-size:28px;
+            font-weight:bold;
+        }
+
+        /* ADD BUTTON */
+        .btn-add{
+            background: linear-gradient(135deg,#00c853,#64dd17);
+            border:none;
+            padding:10px 18px;
+            border-radius:10px;
+            color:white;
+            font-weight:bold;
+            transition:0.2s;
+        }
+
+        .btn-add:hover{
+            transform:translateY(-2px);
+            box-shadow:0 10px 20px rgba(0,255,100,0.3);
+        }
+
+        /* TABLE WRAP */
+        .table-container{
+            background:#121826;
+            border-radius:16px;
+            overflow:hidden;
+            box-shadow:0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        /* TABLE */
+        .table{
+            color:white;
+            margin:0;
+        }
+
+        .table thead{
+            background: linear-gradient(135deg,#6a11cb,#2575fc);
+            color:white;
+        }
+
+        .table td, .table th{
+            vertical-align:middle;
+            border-color:rgba(255,255,255,0.1);
+        }
+
+        .table tbody tr:hover{
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* BUTTONS */
+        .btn-sm{
+            border-radius:8px;
+        }
+
+        .btn-warning{
+            background:#ffb300;
+            border:none;
+            color:black;
+        }
+
+        .btn-danger{
+            background:#ff5252;
+            border:none;
+        }
+
+        /* EMPTY */
+        .empty{
+            text-align:center;
+            padding:30px;
+            color:#aaa;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/home">🎬 Smart Cinema Admin</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/admin/movies">Phim</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/showtimes">Suất Chiếu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout">Đăng Xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- CONTENT -->
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div class="page-title">
+            🎥 Danh sách Phim
+        </div>
+
+        <a href="/admin/movies/create" class="btn-add">
+            + Thêm Phim
+        </a>
+
+    </div>
+
+    <!-- ALERT -->
+    <div th:if="${success}" class="alert alert-success">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+
+        <table class="table table-hover">
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên Phim</th>
+                <th>Thể Loại</th>
+                <th>Thời Lượng</th>
+                <th>Đạo Diễn</th>
+                <th>Ngày Phát Hành</th>
+                <th>Hành Động</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="movie : ${movies}">
+
+                <td th:text="${movie.id}"></td>
+
+                <td>
+                    <strong th:text="${movie.title}"></strong>
+                </td>
+
+                <td>
+                    <span class="badge bg-info text-dark"
+                          th:text="${movie.genreName}">
+                    </span>
+                </td>
+
+                <td th:text="${movie.duration + ' phút'}"></td>
+
+                <td th:text="${movie.director}"></td>
+
+                <td th:text="${#temporals.format(movie.releaseDate, 'dd/MM/yyyy')}"></td>
+
+                <td>
+
+                    <a th:href="'/admin/movies/edit/' + ${movie.id}"
+                       class="btn btn-sm btn-warning">
+                        Sửa
+                    </a>
+
+                    <form th:action="'/admin/movies/delete/' + ${movie.id}"
+                          method="POST"
+                          style="display:inline;">
+
+                        <button type="submit"
+                                class="btn btn-sm btn-danger"
+                                onclick="return confirm('Bạn chắc chắn?')">
+                            Xóa
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(movies)}">
+
+                <td colspan="7" class="empty">
+                    🎬 Không có dữ liệu phim
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

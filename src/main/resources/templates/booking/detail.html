@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chi Tiết Đơn Vé</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+
+        body{
+            background:#0b1220;
+            color:white;
+        }
+
+        /* CENTER WRAPPER */
+        .wrapper{
+            padding:30px 0;
+        }
+
+        /* MAIN CARD */
+        .container-detail{
+            background:#1f2937;
+            border-radius:18px;
+            overflow:hidden;
+            box-shadow:0 10px 40px rgba(0,0,0,0.6);
+            margin-top:20px;
+        }
+
+        /* HEADER */
+        .card-header-custom{
+            background:linear-gradient(135deg,#111827,#1f2937);
+            color:white;
+            padding:25px;
+            border-bottom:1px solid rgba(255,255,255,0.1);
+        }
+
+        .ticket-number{
+            color:#22c55e;
+            font-weight:700;
+        }
+
+        /* BODY */
+        .card-body-custom{
+            padding:25px;
+        }
+
+        /* SECTION */
+        .info-section{
+            margin-bottom:25px;
+            padding-bottom:20px;
+            border-bottom:1px solid rgba(255,255,255,0.08);
+        }
+
+        .info-section:last-child{
+            border:none;
+        }
+
+        .info-label{
+            color:#94a3b8;
+            font-size:14px;
+        }
+
+        .info-value{
+            font-size:16px;
+            font-weight:500;
+        }
+
+        /* STATUS */
+        .status-badge{
+            padding:6px 14px;
+            border-radius:20px;
+            font-weight:600;
+            font-size:13px;
+        }
+
+        .confirmed{
+            background:#14532d;
+            color:#22c55e;
+        }
+
+        .pending{
+            background:#3b2f0b;
+            color:#fbbf24;
+        }
+
+        .cancelled{
+            background:#3f1d1d;
+            color:#ef4444;
+        }
+
+        /* SEAT */
+        .seats-grid{
+            display:flex;
+            flex-wrap:wrap;
+            gap:8px;
+        }
+
+        .seat-badge{
+            background:linear-gradient(135deg,#22c55e,#16a34a);
+            padding:6px 10px;
+            border-radius:10px;
+            font-size:13px;
+            font-weight:500;
+        }
+
+        /* PRICE */
+        .price-section{
+            background:#111827;
+            border-radius:14px;
+            padding:20px;
+            text-align:center;
+            margin-top:15px;
+        }
+
+        .price-amount{
+            font-size:30px;
+            font-weight:700;
+            color:#fbbf24;
+        }
+
+        /* BUTTONS */
+        .btn{
+            border-radius:10px;
+        }
+
+        .btn-danger{
+            background:#ef4444;
+        }
+
+        .btn-danger:hover{
+            background:#dc2626;
+        }
+
+        .btn-secondary{
+            background:#374151;
+            border:none;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container wrapper">
+
+    <div class="container-detail">
+
+        <!-- HEADER -->
+        <div class="card-header-custom">
+
+            <h3>
+                🎟 Hóa Đơn #
+                <span class="ticket-number"
+                      th:text="${booking.id}">
+                </span>
+            </h3>
+
+        </div>
+
+        <div class="card-body-custom">
+
+            <!-- USER + STATUS -->
+            <div class="info-section row">
+
+                <div class="col-md-6">
+
+                    <div class="info-label">Khách hàng</div>
+
+                    <div class="info-value"
+                         th:text="${booking.userFullName}">
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 text-end">
+
+                    <div th:if="${booking.status == 'CONFIRMED'}"
+                         class="status-badge confirmed">
+                        Đã xác nhận
+                    </div>
+
+                    <div th:if="${booking.status == 'PENDING'}"
+                         class="status-badge pending">
+                        Chờ xử lý
+                    </div>
+
+                    <div th:if="${booking.status == 'CANCELLED'}"
+                         class="status-badge cancelled">
+                        Đã hủy
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- MOVIE -->
+            <div class="info-section">
+
+                <div class="info-label">Phim</div>
+
+                <div class="info-value"
+                     th:text="${booking.movieTitle}">
+                </div>
+
+            </div>
+
+            <!-- TIME -->
+            <div class="info-section">
+
+                <div class="info-label">Ngày đặt</div>
+
+                <div class="info-value"
+                     th:text="${#temporals.format(booking.bookingTime, 'dd/MM/yyyy HH:mm:ss')}">
+                </div>
+
+            </div>
+
+            <!-- SEATS -->
+            <div class="info-section">
+
+                <div class="info-label mb-2">
+                    Ghế đã đặt
+                </div>
+
+                <div class="seats-grid">
+
+                    <span th:each="ticket : ${booking.tickets}"
+                          class="seat-badge"
+                          th:text="${ticket.seatNumber}">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- PRICE -->
+            <div class="price-section">
+
+                💰
+
+                <div class="price-amount"
+                     th:text="${#numbers.formatInteger(booking.totalAmount.longValue(), 0)} + ' VNĐ'">
+                </div>
+
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="d-flex gap-2 mt-3">
+
+                <a href="/booking"
+                   class="btn btn-secondary w-50">
+
+                    ← Quay lại
+
+                </a>
+
+                <form th:if="${booking.status == 'CONFIRMED'}"
+                      th:action="@{'/booking/cancel/' + ${booking.id}}"
+                      method="post"
+                      class="w-50">
+
+                    <button class="btn btn-danger w-100">
+
+                        Hủy vé
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

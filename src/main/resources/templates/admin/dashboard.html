@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background: radial-gradient(circle at top, #16213e, #0b1220 60%);
+            color: #fff;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+        }
+
+        .page-shell {
+            margin-top: 28px;
+            margin-bottom: 40px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(168, 85, 247, 0.18));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero h1 {
+            font-weight: 800;
+        }
+
+        .metric-card, .panel-card {
+            background: rgba(18, 24, 38, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .metric-card {
+            padding: 20px;
+            height: 100%;
+        }
+
+        .metric-label {
+            color: #b9c3d6;
+            font-size: 0.92rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        .metric-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .panel-card {
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        .table {
+            color: #fff;
+            margin-bottom: 0;
+        }
+
+        .table thead {
+            background: rgba(99, 102, 241, 0.18);
+        }
+
+        .table td, .table th {
+            border-color: rgba(255, 255, 255, 0.08);
+            vertical-align: middle;
+        }
+
+        .table-hover tbody tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .muted {
+            color: #96a3bb;
+        }
+
+        .quick-link {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border-radius: 14px;
+            text-decoration: none;
+            padding: 12px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .quick-link:hover {
+            transform: translateY(-2px);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .badge-soft {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="/admin/dashboard">🎬 Smart Cinema Admin</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link active" href="/admin/dashboard">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/users">Quản lý User</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/movies">Phim</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/showtimes">Suất Chiếu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/rooms">Phòng</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/genres">Thể loại</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout">Đăng Xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container page-shell">
+    <div class="hero mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="badge badge-soft rounded-pill mb-3">Thống kê tổng quan</span>
+                <h1 class="mb-2">Dashboard quản trị</h1>
+                <p class="mb-0 muted">
+                    Theo dõi nhanh tình trạng hệ thống: người dùng, phim, suất chiếu, đơn đặt vé và doanh thu.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a class="quick-link me-2 mb-2" href="/admin/users"><i class="bi bi-people"></i> Quản lý User</a>
+                <a class="quick-link mb-2" href="/admin/movies"><i class="bi bi-film"></i> Quản lý Phim</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Tổng người dùng</div>
+                        <div class="metric-value" th:text="${dashboard.totalUsers}">0</div>
+                    </div>
+                    <div class="metric-icon text-info"><i class="bi bi-people"></i></div>
+                </div>
+                <div class="muted mt-3">
+                    Admin: <span th:text="${dashboard.adminUsers}">0</span> · Staff: <span th:text="${dashboard.staffUsers}">0</span> · Customer: <span th:text="${dashboard.customerUsers}">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Tổng phim</div>
+                        <div class="metric-value" th:text="${dashboard.totalMovies}">0</div>
+                    </div>
+                    <div class="metric-icon text-warning"><i class="bi bi-film"></i></div>
+                </div>
+                <div class="muted mt-3">Đang được quản lý trên hệ thống</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Suất chiếu</div>
+                        <div class="metric-value" th:text="${dashboard.totalShowtimes}">0</div>
+                    </div>
+                    <div class="metric-icon text-success"><i class="bi bi-calendar2-event"></i></div>
+                </div>
+                <div class="muted mt-3">
+                    Còn vé: <span th:text="${dashboard.availableShowtimes}">0</span> · Hết vé: <span th:text="${dashboard.soldOutShowtimes}">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Doanh thu xác nhận</div>
+                        <div class="metric-value text-success"
+                             th:text="${dashboard.totalRevenue != null ? dashboard.totalRevenue + ' ₫' : '0 ₫'}">0 ₫</div>
+                    </div>
+                    <div class="metric-icon text-success"><i class="bi bi-cash-coin"></i></div>
+                </div>
+                <div class="muted mt-3">Chỉ tính booking đã xác nhận</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Tổng booking</div>
+                <div class="metric-value" th:text="${dashboard.totalBookings}">0</div>
+                <div class="muted mt-2">Confirmed <span th:text="${dashboard.confirmedBookings}">0</span> · Pending <span th:text="${dashboard.pendingBookings}">0</span> · Cancelled <span th:text="${dashboard.cancelledBookings}">0</span></div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Phòng chiếu</div>
+                <div class="metric-value" th:text="${dashboard.totalRooms}">0</div>
+                <div class="muted mt-2">Sẵn sàng vận hành</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Suất còn mở</div>
+                <div class="metric-value text-info" th:text="${dashboard.availableShowtimes}">0</div>
+                <div class="muted mt-2">Suất chiếu chưa đầy ghế</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Suất đã hết vé</div>
+                <div class="metric-value text-danger" th:text="${dashboard.soldOutShowtimes}">0</div>
+                <div class="muted mt-2">Hiển thị nhãn "Hết vé" cho khách</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="panel-card h-100">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Người dùng mới nhất</h5>
+                    <a href="/admin/users" class="btn btn-sm btn-outline-light">Xem tất cả</a>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                            <tr>
+                                <th>Tài khoản</th>
+                                <th>Họ tên</th>
+                                <th>Vai trò</th>
+                                <th class="text-end">Đã đặt</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="user : ${dashboard.recentUsers}">
+                                <td>
+                                    <strong th:text="${user.username}">username</strong><br>
+                                    <small class="muted" th:text="${user.email}">email</small>
+                                </td>
+                                <td th:text="${user.fullName}">Họ tên</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${user.role}">ROLE</span>
+                                </td>
+                                <td class="text-end" th:text="${user.bookingCount}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(dashboard.recentUsers)}">
+                                <td colspan="4" class="text-center muted py-4">Chưa có dữ liệu người dùng</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="panel-card h-100">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Booking gần nhất</h5>
+                    <a href="/booking" class="btn btn-sm btn-outline-light">Lịch sử vé</a>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Khách hàng</th>
+                                <th>Phim / Phòng</th>
+                                <th class="text-end">Trạng thái</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="booking : ${dashboard.recentBookings}">
+                                <td>
+                                    <strong th:text="${booking.bookingCode}">BK</strong><br>
+                                    <small class="muted" th:text="${#temporals.format(booking.bookingTime, 'dd/MM/yyyy HH:mm')}">time</small>
+                                </td>
+                                <td>
+                                    <span th:text="${booking.userFullName}">User</span><br>
+                                    <small class="muted" th:text="${booking.totalSeats + ' ghế'}">0 ghế</small>
+                                </td>
+                                <td>
+                                    <span th:text="${booking.movieTitle}">Movie</span><br>
+                                    <small class="muted" th:text="${booking.roomName}">Room</small>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-success" th:if="${booking.status == 'CONFIRMED'}">CONFIRMED</span>
+                                    <span class="badge bg-warning text-dark" th:if="${booking.status == 'PENDING'}">PENDING</span>
+                                    <span class="badge bg-danger" th:if="${booking.status == 'CANCELLED'}">CANCELLED</span>
+                                    <span class="badge bg-secondary" th:if="${booking.status == 'EXPIRED'}">EXPIRED</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(dashboard.recentBookings)}">
+                                <td colspan="4" class="text-center muted py-4">Chưa có dữ liệu booking</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

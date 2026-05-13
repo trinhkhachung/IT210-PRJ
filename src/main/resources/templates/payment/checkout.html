@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - Smart Cinema</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            background: radial-gradient(circle at top, #16213e, #0b1220);
+            color: #fff;
+        }
+        .navbar {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+        .checkout-container {
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: rgba(18, 24, 38, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        }
+        .method-card {
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+        .method-card:hover, .method-card.selected {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.15);
+        }
+        .method-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .amount-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #10b981;
+        }
+        .btn-pay {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            font-size: 1.1rem;
+            padding: 14px 0;
+            border-radius: 12px;
+            width: 100%;
+        }
+        .btn-pay:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #fff;
+        }
+        .order-summary {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .badge-custom {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/home">🎬 Smart Cinema</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/home">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/booking">Vé của tôi</a></li>
+                <li class="nav-item"><a class="nav-link" href="/payment/history">Lịch sử thanh toán</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container checkout-container">
+    <div th:if="${error}" class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i> <span th:text="${error}"></span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Thông tin đơn hàng -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4"><i class="bi bi-film"></i> Thông tin vé</h5>
+                    <div class="order-summary">
+                        <div class="row mb-3">
+                            <div class="col-sm-5">
+                                <small class="text-muted">Phim:</small><br>
+                                <strong th:text="${payment.movieTitle}">Movie Title</strong>
+                            </div>
+                            <div class="col-sm-7">
+                                <small class="text-muted">Phòng:</small><br>
+                                <strong th:text="${payment.roomName}">Room</strong>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <small class="text-muted">Mã booking:</small><br>
+                                <span class="badge badge-custom" th:text="${payment.bookingCode}">CODE</span>
+                            </div>
+                            <div class="col">
+                                <small class="text-muted">Số vé:</small><br>
+                                <span class="badge badge-custom" th:text="${payment.totalSeats + ' vé'}">0 vé</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Tổng tiền:</span>
+                            <span class="amount-display" th:text="${#numbers.formatDecimal(payment.amount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <small class="text-muted d-block mb-2">Khách hàng:</small>
+                        <strong th:text="${payment.userFullName}">Name</strong><br>
+                        <small class="text-muted" th:text="${payment.userEmail}">email@example.com</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phương thức thanh toán -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4"><i class="bi bi-credit-card"></i> Chọn phương thức thanh toán</h5>
+
+                    <form id="paymentForm" method="post" th:action="@{/payment/process/{id}(id=${payment.bookingId})}">
+                        <div th:each="method : ${methods}" class="method-card" onclick="selectMethod(this, '[[${method}]]')">
+                            <input type="radio" name="method" th:value="${method}" style="display: none;">
+                            <div class="method-icon" th:if="${method == 'CARD'}"><i class="bi bi-credit-card"></i></div>
+                            <div class="method-icon" th:if="${method == 'WALLET'}"><i class="bi bi-wallet2"></i></div>
+                            <div class="method-icon" th:if="${method == 'CASH'}"><i class="bi bi-cash-coin"></i></div>
+                            <strong th:if="${method == 'CARD'}">Thẻ Ngân hàng</strong>
+                            <strong th:if="${method == 'WALLET'}">Ví Điện tử</strong>
+                            <strong th:if="${method == 'CASH'}">Tiền Mặt</strong>
+                            <small class="d-block mt-2 text-muted">
+                                <span th:if="${method == 'CARD'}">ATM, Debit Card hoặc Credit Card</span>
+                                <span th:if="${method == 'WALLET'}">Ví MoMo, Momo Pay</span>
+                                <span th:if="${method == 'CASH'}">Thanh toán tại quầy</span>
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-pay mt-3" disabled id="submitBtn">
+                            <i class="bi bi-check-circle"></i> Thanh toán ngay
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Chú ý -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">💡 Lưu ý</h6>
+                    <ul class="mb-0 ps-3">
+                        <li>Vé sẽ được xác nhận ngay sau khi thanh toán thành công</li>
+                        <li>Bạn sẽ nhận được email xác nhận và hóa đơn</li>
+                        <li>Thanh toán tiền mặt tại quầy phải trước 2 giờ suất chiếu</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function selectMethod(element, method) {
+        document.querySelectorAll('.method-card').forEach(card => {
+            card.classList.remove('selected');
+            card.querySelector('input[type="radio"]').checked = false;
+        });
+        element.classList.add('selected');
+        element.querySelector('input[type="radio"]').checked = true;
+        document.getElementById('submitBtn').disabled = false;
+    }
+</script>
+</body>
+</html>
+

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Cinema - Trang Chủ</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+        body{
+            background:#0b1220;
+            color:white;
+        }
+
+        /* NAV */
+        .navbar{
+            background:#111827 !important;
+            box-shadow:0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        /* HERO */
+        .hero{
+            background:
+                    linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.7)),
+                    url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba');
+            background-size:cover;
+            background-position:center;
+            height:80vh;
+            color:white;
+        }
+
+        /* MOVIE CARD */
+        .movie-card{
+            border:none;
+            border-radius:16px;
+            overflow:hidden;
+            transition:all 0.3s ease;
+            height:100%;
+            background:#1f2937;
+            box-shadow:0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .movie-card:hover{
+            transform:translateY(-10px);
+            box-shadow:0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .movie-poster-wrapper{
+            position:relative;
+            width:100%;
+            height:340px;
+            overflow:hidden;
+        }
+
+        .movie-poster{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            transition:0.3s;
+        }
+
+        .movie-card:hover .movie-poster{
+            transform:scale(1.08);
+        }
+
+        .movie-overlay{
+            position:absolute;
+            inset:0;
+            background:rgba(0,0,0,0.6);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            opacity:0;
+            transition:0.3s;
+        }
+
+        .movie-card:hover .movie-overlay{
+            opacity:1;
+        }
+
+        .movie-info{
+            padding:15px;
+        }
+
+        .movie-title{
+            font-size:18px;
+            font-weight:700;
+            margin-bottom:8px;
+            color:white;
+        }
+
+        .movie-description{
+            font-size:13px;
+            color:#cbd5e1;
+            height:55px;
+            overflow:hidden;
+        }
+
+        .movie-duration{
+            font-size:13px;
+            color:#94a3b8;
+            margin-bottom:10px;
+        }
+
+        hr{
+            border-color:rgba(255,255,255,0.1);
+        }
+
+        .showtime-badge{
+            display:inline-block;
+            padding:7px 10px;
+            margin:5px 5px 0 0;
+            border-radius:10px;
+            text-decoration:none;
+            color:white;
+            font-size:12px;
+            background:linear-gradient(135deg,#22c55e,#16a34a);
+            transition:0.2s;
+        }
+
+        .showtime-badge.sold-out{
+            background:linear-gradient(135deg,#6b7280,#374151);
+            cursor:not-allowed;
+            opacity:0.9;
+        }
+
+        .showtime-badge.sold-out:hover{
+            transform:none;
+        }
+
+        .showtime-badge:hover{
+            transform:scale(1.05);
+            color:white;
+        }
+
+        /* HERO TEXT */
+        .hero h1{
+            text-shadow:0 10px 25px rgba(0,0,0,0.6);
+        }
+
+        .hero p{
+            color:#cbd5e1;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/home">
+            🎬 Smart Cinema
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <div class="navbar-nav ms-auto">
+
+                <a class="nav-link"
+                   sec:authorize="isAuthenticated()"
+                   href="/profile">
+
+                    Hồ sơ
+
+                </a>
+
+                <a class="nav-link"
+                   sec:authorize="isAuthenticated()"
+                   href="/booking">
+
+                    Vé của tôi
+
+                </a>
+
+                <a class="nav-link"
+                   sec:authorize="hasRole('ADMIN')"
+                   href="/admin">
+
+                    Quản trị
+
+                </a>
+
+                <a class="nav-link"
+                   sec:authorize="isAnonymous()"
+                   href="/login">
+
+                    Đăng nhập
+
+                </a>
+
+                <a class="nav-link"
+                   sec:authorize="isAnonymous()"
+                   href="/register">
+
+                    Đăng ký
+
+                </a>
+
+                <form th:action="@{/logout}"
+                      method="post"
+                      class="d-inline"
+                      sec:authorize="isAuthenticated()">
+
+                    <button type="submit"
+                            class="logout-btn nav-link">
+
+                        Đăng xuất
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<div class="hero d-flex align-items-center text-center">
+
+    <div class="container">
+
+        <h1 class="display-3 fw-bold">
+            Chào mừng đến với Smart Cinema
+        </h1>
+
+        <p class="lead mb-4">
+            Đặt vé online nhanh chóng và tiện lợi
+        </p>
+
+        <a href="#movies"
+           class="btn btn-danger btn-lg">
+
+            Xem phim ngay
+
+        </a>
+
+    </div>
+
+</div>
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-5" id="movies">
+        🎥 Phim Đang Chiếu
+    </h2>
+
+    <div class="row" id="showtimesContainer">
+
+        <div class="col-12">
+
+            <div class="text-center">
+
+                <div class="spinner-border"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer class="bg-dark text-white text-center py-4 mt-5">
+
+    <p class="mb-0">
+        © 2026 Smart Cinema
+    </p>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    async function loadShowtimes(){
+
+        try{
+
+            const response =
+                await fetch('/api/movies/with-showtimes');
+
+            const movies =
+                await response.json();
+
+            const container =
+                document.getElementById(
+                    'showtimesContainer'
+                );
+
+            if(!movies || movies.length === 0){
+
+                container.innerHTML = `
+                <div class="col-12">
+                    <div class="alert alert-warning text-center">
+                        Hiện chưa có suất chiếu nào
+                    </div>
+                </div>
+            `;
+
+                return;
+            }
+
+            let html = '';
+
+            movies.forEach(movie => {
+
+                const posterUrl =
+                    movie.posterUrl && movie.posterUrl.trim() !== ''
+                        ? movie.posterUrl
+                        : 'https://via.placeholder.com/300x450?text=No+Image';
+
+                const posterAlt = `${movie.title || 'Phim'} poster`;
+
+                html += `
+                <div class="col-md-3 mb-4">
+
+                    <div class="movie-card">
+
+                        <div class="movie-poster-wrapper">
+
+                            <img src="${posterUrl}"
+                                 alt="${posterAlt}"
+                                 class="movie-poster"
+
+                                 onerror="
+                                    this.src=
+                                    'https://via.placeholder.com/300x450?text=No+Image'
+                                 ">
+
+                            <div class="movie-overlay">
+
+                                <a href="/movies/${movie.id}"
+                                   class="btn btn-danger">
+
+                                    Xem Chi Tiết
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        <div class="movie-info">
+
+                            <div class="movie-title">
+                                ${movie.title}
+                            </div>
+
+                            <div class="movie-description">
+                                ${movie.description || ''}
+                            </div>
+
+                            <div class="movie-duration">
+                                ⏱ ${movie.duration || 0} phút
+                            </div>
+
+                            <hr>
+
+                            <div>
+                                <strong>Suất chiếu:</strong>
+                            </div>
+            `;
+
+                movie.showtimes.forEach(st => {
+
+                    const startTime =
+                        new Date(st.startTime)
+                            .toLocaleString('vi-VN', {
+
+                                day:'2-digit',
+                                month:'2-digit',
+                                hour:'2-digit',
+                                minute:'2-digit'
+                            });
+
+                    const soldOut = st.status === 'SOLD_OUT';
+
+                    html += soldOut
+                        ? `
+                        <span class="showtime-badge sold-out" title="Hết vé">
+                            ${st.roomName} - ${startTime} • Hết vé
+                        </span>
+                    `
+                        : `
+                        <a href="/booking/create?showtimeId=${st.id}"
+                           class="showtime-badge">
+
+                            ${st.roomName}
+                            -
+                            ${startTime}
+
+                        </a>
+                    `;
+                });
+
+                html += `
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+            });
+
+            container.innerHTML = html;
+
+        }catch(error){
+
+            console.error(error);
+
+            document.getElementById(
+                'showtimesContainer'
+            ).innerHTML = `
+
+            <div class="col-12">
+
+                <div class="alert alert-danger text-center">
+
+                    Lỗi tải dữ liệu phim
+
+                </div>
+
+            </div>
+        `;
+        }
+    }
+
+    window.addEventListener(
+        'DOMContentLoaded',
+        loadShowtimes
+    );
+
+</script>
+
+</body>
+</html>

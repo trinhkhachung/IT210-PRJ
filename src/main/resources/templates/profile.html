@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hồ sơ - Smart Cinema</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #0b1220;
+            color: white;
+        }
+
+        .navbar {
+            background: #111827 !important;
+        }
+
+        .profile-card {
+            background: #1f2937;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg,#2563eb,#1d4ed8);
+            border: none;
+            padding: 18px;
+        }
+
+        .form-control {
+            background: #111827;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .form-control:focus {
+            background: #111827;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        label {
+            color: #cbd5e1;
+        }
+
+        .btn {
+            border-radius: 10px;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,.7);
+        }
+
+        .logout-btn:hover {
+            color: white;
+        }
+
+        .error-text {
+            color: #f87171;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="navbar navbar-dark px-4">
+    <a class="navbar-brand fw-bold" href="/home">🎬 Smart Cinema</a>
+
+    <div class="d-flex gap-3 align-items-center">
+
+        <a class="text-white text-decoration-none" href="/home">Trang chủ</a>
+        <a class="text-white text-decoration-none" href="/booking">Vé của tôi</a>
+
+        <form th:action="@{/logout}" method="post">
+            <button class="logout-btn">Đăng xuất</button>
+        </form>
+
+    </div>
+</nav>
+
+<!-- CONTENT -->
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7">
+
+            <div class="profile-card">
+
+                <!-- HEADER -->
+                <div class="card-header text-white">
+                    <h4 class="mb-0">👤 Hồ sơ cá nhân</h4>
+                </div>
+
+                <!-- BODY -->
+                <div class="card-body p-4">
+
+                    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                    <form th:action="@{/profile/update}" method="post" th:object="${profile}">
+
+                        <input type="hidden" th:field="*{id}" />
+
+                        <!-- Username -->
+                        <div class="mb-3">
+                            <label>Username</label>
+                            <input type="text" class="form-control" th:field="*{username}" readonly>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label>Email</label>
+                            <input type="email" class="form-control" th:field="*{email}" readonly>
+                        </div>
+
+                        <!-- Full Name -->
+                        <div class="mb-3">
+                            <label>Họ và tên</label>
+                            <input type="text" class="form-control" th:field="*{fullName}">
+                            <div class="error-text"
+                                 th:if="${#fields.hasErrors('fullName')}"
+                                 th:errors="*{fullName}">
+                            </div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-3">
+                            <label>Số điện thoại</label>
+                            <input type="tel" class="form-control" th:field="*{phone}">
+                            <div class="error-text"
+                                 th:if="${#fields.hasErrors('phone')}"
+                                 th:errors="*{phone}">
+                            </div>
+                        </div>
+
+                        <!-- Role -->
+                        <div class="mb-4">
+                            <label>Vai trò</label>
+                            <input type="text" class="form-control" th:field="*{role}" readonly>
+                        </div>
+
+                        <!-- BUTTON -->
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary">
+                                Cập nhật
+                            </button>
+
+                            <a href="/home" class="btn btn-outline-light">
+                                Quay lại
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

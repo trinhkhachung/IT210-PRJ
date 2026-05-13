@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Phòng Chiếu - Smart Cinema</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        main {
+            padding: 30px 15px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-header h2 {
+            margin: 0;
+            color: #333;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-header a {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-header a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .table th {
+            border: none;
+            padding: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .table td {
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-color: #e9ecef;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-action.edit {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-action.delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            border-left: 4px solid;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .alert-custom.success {
+            border-left-color: #28a745;
+            color: #155724;
+        }
+
+        .alert-custom.danger {
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/home">
+            <i class="bi bi-film"></i> Smart Cinema Admin
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/admin/movies"><i class="bi bi-film"></i> Quản Lý Phim</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/showtimes"><i class="bi bi-calendar2-event"></i> Quản Lý Suất</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/admin/rooms"><i class="bi bi-door-open"></i> Quản Lý Phòng</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/genres"><i class="bi bi-tags"></i> Quản Lý Thể Loại</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Đăng Xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <div class="container">
+        <div class="page-header">
+            <h2><i class="bi bi-door-open"></i> Danh Sách Phòng Chiếu</h2>
+            <a href="/admin/rooms/create">
+                <i class="bi bi-plus-circle"></i> Thêm Phòng
+            </a>
+        </div>
+
+        <div th:if="${success}" class="alert-custom success">
+            <i class="bi bi-check-circle"></i>
+            <span th:text="${success}"></span>
+        </div>
+
+        <div th:if="${error}" class="alert-custom danger">
+            <i class="bi bi-exclamation-circle"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(rooms)}" class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h4>Chưa có phòng chiếu nào</h4>
+            <p>Hãy thêm phòng chiếu mới</p>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(rooms)}" class="table-container">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th style="width: 10%;"><i class="bi bi-hash"></i> ID</th>
+                        <th style="width: 30%;"><i class="bi bi-door-open"></i> Tên Phòng</th>
+                        <th style="width: 20%;"><i class="bi bi-people"></i> Sức Chứa</th>
+                        <th style="width: 20%;"><i class="bi bi-chair"></i> Số Ghế</th>
+                        <th style="width: 20%;"><i class="bi bi-gear"></i> Hành Động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="room : ${rooms}">
+                        <td th:text="${room.id}" style="font-weight: bold; color: #667eea;"></td>
+                        <td th:text="${room.name}"></td>
+                        <td th:text="${room.capacity}"></td>
+                        <td>
+                            <span class="badge bg-info" th:text="${#lists.size(room.seats)}"></span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a th:href="'/admin/rooms/edit/' + ${room.id}" class="btn-action edit">
+                                    <i class="bi bi-pen"></i> Sửa
+                                </a>
+                                <form th:action="'/admin/rooms/delete/' + ${room.id}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn-action delete" onclick="return confirm('Bạn chắc chắn?')">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
